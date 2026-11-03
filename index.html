@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Record Management System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#173b65;color:white;padding:25px;text-align:center}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dbeafe}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.stats{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.stat,.panel{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 12px #0000000d}
+.stat{flex:1;min-width:150px}
+.stat h2{margin:5px 0;color:#2563eb}
+.layout{display:grid;grid-template-columns:1fr 1.5fr;gap:18px}
+.panel h2{margin-top:0;color:#173b65}
+input{width:100%;padding:11px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold;margin:3px}
+.primary{background:#2563eb;color:white}
+.secondary{background:#e2e8f0;color:#1e293b}
+.danger{background:#dc2626;color:white}
+.success{background:#15803d;color:white}
+button:hover{opacity:.85}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#eff6ff;color:#173b65}
+.table-wrap{overflow-x:auto}
+#message{margin:10px 0;font-size:14px;min-height:20px}
+.node{display:inline-block;background:#dbeafe;border:2px solid #2563eb;padding:12px;border-radius:8px;margin:7px;color:#173b65;font-weight:bold}
+.arrow{color:#2563eb;font-weight:bold}
+.empty{color:#64748b;padding:15px;text-align:center}
+footer{text-align:center;padding:20px;color:#64748b}
+@media(max-width:750px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Student Record Management System</h1>
+<p>Data Structures Mini Project | Singly Linked List</p>
+</header>
+
+<div class="container">
+<div class="stats">
+ <div class="stat"><div>Total Students</div><h2 id="count">0</h2></div>
+ <div class="stat"><div>Data Structure</div><h2>Linked List</h2></div>
+ <div class="stat"><div>Operations</div><h2>CRUD</h2></div>
+</div>
+
+<div class="layout">
+<section class="panel">
+<h2 id="formTitle">Add Student</h2>
+<label>Roll Number</label>
+<input id="roll" type="number" placeholder="Enter roll number">
+<label>Student Name</label>
+<input id="name" type="text" placeholder="Enter student name">
+<label>Marks (0–100)</label>
+<input id="marks" type="number" min="0" max="100" placeholder="Enter marks">
+
+<button class="primary" onclick="saveStudent()">Save Student</button>
+<button class="secondary" onclick="resetForm()">Reset</button>
+<div id="message"></div>
+<hr>
+<h2>Search Student</h2>
+<input id="searchRoll" type="number" placeholder="Enter roll number">
+<button class="primary" onclick="searchStudent()">Search</button>
+<button class="secondary" onclick="showAll()">Show All</button>
+<div id="searchResult"></div>
+</section>
+
+<section class="panel">
+<h2>Student Records</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Roll No.</th><th>Name</th><th>Marks</th><th>Actions</th></tr></thead>
+<tbody id="records">
+<tr><td colspan="4" class="empty">No student records found.</td></tr>
+</tbody>
+</table>
+</div>
+<br>
+<button class="danger" onclick="clearAll()">Clear All Records</button>
+</section>
+</div>
+
+<section class="panel" style="margin-top:18px">
+<h2>Linked List Visualization</h2>
+<p>Each student is stored as a node connected to the next node.</p>
+<div id="visual">
+<span class="node">HEAD</span><span class="arrow"> → </span>NULL
+</div>
+</section>
+
+<section class="panel" style="margin-top:18px">
+<h2>Operations and Time Complexity</h2>
+<table>
+<tr><th>Operation</th><th>Time Complexity</th></tr>
+<tr><td>Insertion at end</td><td>O(n)</td></tr>
+<tr><td>Deletion by roll number</td><td>O(n)</td></tr>
+<tr><td>Searching</td><td>O(n)</td></tr>
+<tr><td>Traversal</td><td>O(n)</td></tr>
+</table>
+</section>
+</div>
+
+<footer>Data Structures Mini Project | Student Record Management System</footer>
+
+<script>
+// Singly Linked List implementation
+class Node{
+ constructor(roll,name,marks){
+  this.roll=roll;
+  this.name=name;
+  this.marks=marks;
+  this.next=null;
+ }
+}
+
+let head=null;
+let editingRoll=null;
+
+function findNode(roll){
+ let current=head;
+ while(current){
+  if(current.roll===roll)return current;
+  current=current.next;
+ }
+ return null;
+}
+
+function saveStudent(){
+ const roll=Number(document.getElementById("roll").value);
+ const name=document.getElementById("name").value.trim();
+ const marks=Number(document.getElementById("marks").value);
+ const msg=document.getElementById("message");
+
+ if(!roll || !name || document.getElementById("marks").value===""){
+  msg.textContent="Please fill in all fields.";
+  msg.style.color="#dc2626";return;
+ }
+ if(marks<0 || marks>100){
+  msg.textContent="Marks must be between 0 and 100.";
+  msg.style.color="#dc2626";return;
+ }
+
+ if(editingRoll!==null){
+  const node=findNode(editingRoll);
+  if(roll!==editingRoll && findNode(roll)){
+   msg.textContent="This roll number already exists.";
+   msg.style.color="#dc2626";return;
+  }
+  node.roll=roll;node.name=name;node.marks=marks;
+  msg.textContent="Student record updated successfully.";
+  editingRoll=null;
+  document.getElementById("formTitle").textContent="Add Student";
+ }else{
+  if(findNode(roll)){
+   msg.textContent="This roll number already exists.";
+   msg.style.color="#dc2626";return;
+  }
+  const newNode=new Node(roll,name,marks);
+  if(head===null)head=newNode;
+  else{
+   let current=head;
+   while(current.next)current=current.next;
+   current.next=newNode;
+  }
+  msg.textContent="Student added successfully.";
+ }
+ msg.style.color="#15803d";
+ resetInputs();
+ render();
+}
+
+function resetInputs(){
+ document.getElementById("roll").value="";
+ document.getElementById("name").value="";
+ document.getElementById("marks").value="";
+}
+
+function resetForm(){
+ editingRoll=null;
+ resetInputs();
+ document.getElementById("formTitle").textContent="Add Student";
+ document.getElementById("message").textContent="";
+}
+
+function render(){
+ const tbody=document.getElementById("records");
+ tbody.innerHTML="";
+ let current=head,count=0;
+
+ while(current){
+  count++;
+  const row=document.createElement("tr");
+  const values=[current.roll,current.name,current.marks];
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   row.appendChild(td);
+  });
+
+  const actions=document.createElement("td");
+  const edit=document.createElement("button");
+  edit.className="success";edit.textContent="Edit";
+  edit.onclick=()=>editStudent(current.roll);
+
+  const del=document.createElement("button");
+  del.className="danger";del.textContent="Delete";
+  del.onclick=()=>deleteStudent(current.roll);
+
+  actions.append(edit,del);
+  row.appendChild(actions);
+  tbody.appendChild(row);
+  current=current.next;
+ }
+
+ if(count===0){
+  tbody.innerHTML='<tr><td colspan="4" class="empty">No student records found.</td></tr>';
+ }
+ document.getElementById("count").textContent=count;
+ renderList();
+}
+
+function renderList(){
+ const box=document.getElementById("visual");
+ box.innerHTML="";
+ const headLabel=document.createElement("span");
+ headLabel.className="node";headLabel.textContent="HEAD";
+ box.appendChild(headLabel);
+
+ let current=head;
+ while(current){
+  const arrow=document.createElement("span");
+  arrow.className="arrow";arrow.textContent=" → ";
+  box.appendChild(arrow);
+
+  const node=document.createElement("span");
+  node.className="node";
+  node.textContent=current.roll+" | "+current.name;
+  box.appendChild(node);
+  current=current.next;
+ }
+ const arrow=document.createElement("span");
+ arrow.className="arrow";arrow.textContent=" → ";
+ box.appendChild(arrow);
+ box.append("NULL");
+}
+
+function searchStudent(){
+ const roll=Number(document.getElementById("searchRoll").value);
+ const result=document.getElementById("searchResult");
+ const node=findNode(roll);
+ if(!roll){result.textContent="Enter a valid roll number.";return;}
+ if(node){
+  result.innerHTML="";
+  const p=document.createElement("p");
+  p.textContent="Found: "+node.name+" | Roll: "+node.roll+" | Marks: "+node.marks;
+  result.appendChild(p);
+ }else result.textContent="Student record not found.";
+}
+
+function showAll(){
+ document.getElementById("searchRoll").value="";
+ document.getElementById("searchResult").textContent="Showing all student records.";
+ render();
+}
+
+function editStudent(roll){
+ const node=findNode(roll);
+ if(!node)return;
+ editingRoll=roll;
+ document.getElementById("roll").value=node.roll;
+ document.getElementById("name").value=node.name;
+ document.getElementById("marks").value=node.marks;
+ document.getElementById("formTitle").textContent="Edit Student";
+ document.getElementById("message").textContent="Update the details and click Save Student.";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteStudent(roll){
+ if(!confirm("Are you sure you want to delete this student?"))return;
+ if(head && head.roll===roll)head=head.next;
+ else{
+  let current=head;
+  while(current && current.next){
+   if(current.next.roll===roll){
+    current.next=current.next.next;break;
+   }
+   current=current.next;
+  }
+ }
+ if(editingRoll===roll)resetForm();
+ render();
+}
+
+function clearAll(){
+ if(!head)return;
+ if(!confirm("Delete all student records?"))return;
+ head=null;
+ resetForm();
+ document.getElementById("searchResult").textContent="";
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
