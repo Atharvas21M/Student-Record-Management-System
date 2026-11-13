@@ -47,7 +47,6 @@ footer{text-align:center;padding:20px;color:#64748b}
 <div class="stats">
  <div class="stat"><div>Total Students</div><h2 id="count">0</h2></div>
  <div class="stat"><div>Data Structure</div><h2>Linked List</h2></div>
- <div class="stat"><div>Operations</div><h2>CRUD</h2></div>
 </div>
 
 <div class="layout">
@@ -94,219 +93,224 @@ footer{text-align:center;padding:20px;color:#64748b}
 </div>
 </section>
 
-<section class="panel" style="margin-top:18px">
-<h2>Operations and Time Complexity</h2>
-<table>
-<tr><th>Operation</th><th>Time Complexity</th></tr>
-<tr><td>Insertion at end</td><td>O(n)</td></tr>
-<tr><td>Deletion by roll number</td><td>O(n)</td></tr>
-<tr><td>Searching</td><td>O(n)</td></tr>
-<tr><td>Traversal</td><td>O(n)</td></tr>
-</table>
-</section>
 </div>
 
 <footer>Data Structures Mini Project | Student Record Management System</footer>
 
+<script src="student.js"></script>
 <script>
-// Singly Linked List implementation
-class Node{
- constructor(roll,name,marks){
-  this.roll=roll;
-  this.name=name;
-  this.marks=marks;
-  this.next=null;
- }
+// Glue layer: WebAssembly function bindings via Module.cwrap
+let _saveStudent, _resetForm, _startEdit, _deleteStudent, _clearAll;
+let _getCount, _iterStart, _iterHasNext, _iterAdvance, _iterRoll, _iterName, _iterMarks;
+let _searchStudent, _getEditingRoll, _getFoundName, _getFoundMarks, _getFoundRoll;
+
+function initGlue(){
+ _saveStudent = Module.cwrap("saveStudent", "number", ["number", "string", "number", "number"]);
+ _resetForm = Module.cwrap("resetForm", "void", []);
+ _startEdit = Module.cwrap("startEdit", "number", ["number"]);
+ _deleteStudent = Module.cwrap("deleteStudent", "number", ["number"]);
+ _clearAll = Module.cwrap("clearAll", "void", []);
+ _getCount = Module.cwrap("getCount", "number", []);
+ _iterStart = Module.cwrap("iterStart", "void", []);
+ _iterHasNext = Module.cwrap("iterHasNext", "number", []);
+ _iterAdvance = Module.cwrap("iterAdvance", "void", []);
+ _iterRoll = Module.cwrap("iterRoll", "number", []);
+ _iterName = Module.cwrap("iterName", "string", []);
+ _iterMarks = Module.cwrap("iterMarks", "number", []);
+ _searchStudent = Module.cwrap("searchStudent", "number", ["number"]);
+ _getEditingRoll = Module.cwrap("getEditingRoll", "number", []);
+ _getFoundName = Module.cwrap("getFoundName", "string", []);
+ _getFoundMarks = Module.cwrap("getFoundMarks", "number", []);
+ _getFoundRoll = Module.cwrap("getFoundRoll", "number", []);
+
+ render();
 }
 
-let head=null;
-let editingRoll=null;
-
-function findNode(roll){
- let current=head;
- while(current){
-  if(current.roll===roll)return current;
-  current=current.next;
- }
- return null;
+if (typeof Module !== "undefined" && Module.calledRun) {
+ initGlue();
+} else {
+ window.Module = window.Module || {};
+ const prevInit = Module.onRuntimeInitialized;
+ Module.onRuntimeInitialized = function() {
+  if (prevInit) prevInit();
+  initGlue();
+ };
 }
 
 function saveStudent(){
- const roll=Number(document.getElementById("roll").value);
- const name=document.getElementById("name").value.trim();
- const marks=Number(document.getElementById("marks").value);
- const msg=document.getElementById("message");
+ const rollVal = document.getElementById("roll").value;
+ const roll = Number(rollVal);
+ const name = document.getElementById("name").value.trim();
+ const marksVal = document.getElementById("marks").value;
+ const marks = Number(marksVal);
+ const marksEmpty = (marksVal === "");
+ const msg = document.getElementById("message");
 
- if(!roll || !name || document.getElementById("marks").value===""){
-  msg.textContent="Please fill in all fields.";
-  msg.style.color="#dc2626";return;
+ const res = _saveStudent(roll, name, marks, marksEmpty ? 1 : 0);
+ if (res === -1) {
+  msg.textContent = "Please fill in all fields.";
+  msg.style.color = "#dc2626";
+  return;
  }
- if(marks<0 || marks>100){
-  msg.textContent="Marks must be between 0 and 100.";
-  msg.style.color="#dc2626";return;
+ if (res === -2) {
+  msg.textContent = "Marks must be between 0 and 100.";
+  msg.style.color = "#dc2626";
+  return;
+ }
+ if (res === -3) {
+  msg.textContent = "This roll number already exists.";
+  msg.style.color = "#dc2626";
+  return;
  }
 
- if(editingRoll!==null){
-  const node=findNode(editingRoll);
-  if(roll!==editingRoll && findNode(roll)){
-   msg.textContent="This roll number already exists.";
-   msg.style.color="#dc2626";return;
-  }
-  node.roll=roll;node.name=name;node.marks=marks;
-  msg.textContent="Student record updated successfully.";
-  editingRoll=null;
-  document.getElementById("formTitle").textContent="Add Student";
- }else{
-  if(findNode(roll)){
-   msg.textContent="This roll number already exists.";
-   msg.style.color="#dc2626";return;
-  }
-  const newNode=new Node(roll,name,marks);
-  if(head===null)head=newNode;
-  else{
-   let current=head;
-   while(current.next)current=current.next;
-   current.next=newNode;
-  }
-  msg.textContent="Student added successfully.";
+ if (res === 1) {
+  msg.textContent = "Student record updated successfully.";
+  document.getElementById("formTitle").textContent = "Add Student";
+ } else if (res === 0) {
+  msg.textContent = "Student added successfully.";
  }
- msg.style.color="#15803d";
+ msg.style.color = "#15803d";
  resetInputs();
  render();
 }
 
 function resetInputs(){
- document.getElementById("roll").value="";
- document.getElementById("name").value="";
- document.getElementById("marks").value="";
+ document.getElementById("roll").value = "";
+ document.getElementById("name").value = "";
+ document.getElementById("marks").value = "";
 }
 
 function resetForm(){
- editingRoll=null;
+ _resetForm();
  resetInputs();
- document.getElementById("formTitle").textContent="Add Student";
- document.getElementById("message").textContent="";
+ document.getElementById("formTitle").textContent = "Add Student";
+ document.getElementById("message").textContent = "";
 }
 
 function render(){
- const tbody=document.getElementById("records");
- tbody.innerHTML="";
- let current=head,count=0;
+ const tbody = document.getElementById("records");
+ tbody.innerHTML = "";
+ let count = 0;
 
- while(current){
+ _iterStart();
+ while (_iterHasNext()) {
   count++;
-  const row=document.createElement("tr");
-  const values=[current.roll,current.name,current.marks];
-  values.forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value;
+  const roll = _iterRoll();
+  const name = _iterName();
+  const marks = _iterMarks();
+
+  const row = document.createElement("tr");
+  const values = [roll, name, marks];
+  values.forEach(value => {
+   const td = document.createElement("td");
+   td.textContent = value;
    row.appendChild(td);
   });
 
-  const actions=document.createElement("td");
-  const edit=document.createElement("button");
-  edit.className="success";edit.textContent="Edit";
-  edit.onclick=()=>editStudent(current.roll);
+  const actions = document.createElement("td");
+  const edit = document.createElement("button");
+  edit.className = "success";
+  edit.textContent = "Edit";
+  edit.onclick = () => editStudent(roll);
 
-  const del=document.createElement("button");
-  del.className="danger";del.textContent="Delete";
-  del.onclick=()=>deleteStudent(current.roll);
+  const del = document.createElement("button");
+  del.className = "danger";
+  del.textContent = "Delete";
+  del.onclick = () => deleteStudent(roll);
 
-  actions.append(edit,del);
+  actions.append(edit, del);
   row.appendChild(actions);
   tbody.appendChild(row);
-  current=current.next;
+
+  _iterAdvance();
  }
 
- if(count===0){
-  tbody.innerHTML='<tr><td colspan="4" class="empty">No student records found.</td></tr>';
+ if (count === 0) {
+  tbody.innerHTML = '<tr><td colspan="4" class="empty">No student records found.</td></tr>';
  }
- document.getElementById("count").textContent=count;
+ document.getElementById("count").textContent = count;
  renderList();
 }
 
 function renderList(){
- const box=document.getElementById("visual");
- box.innerHTML="";
- const headLabel=document.createElement("span");
- headLabel.className="node";headLabel.textContent="HEAD";
+ const box = document.getElementById("visual");
+ box.innerHTML = "";
+ const headLabel = document.createElement("span");
+ headLabel.className = "node";
+ headLabel.textContent = "HEAD";
  box.appendChild(headLabel);
 
- let current=head;
- while(current){
-  const arrow=document.createElement("span");
-  arrow.className="arrow";arrow.textContent=" → ";
+ _iterStart();
+ while (_iterHasNext()) {
+  const arrow = document.createElement("span");
+  arrow.className = "arrow";
+  arrow.textContent = " → ";
   box.appendChild(arrow);
 
-  const node=document.createElement("span");
-  node.className="node";
-  node.textContent=current.roll+" | "+current.name;
+  const node = document.createElement("span");
+  node.className = "node";
+  node.textContent = _iterRoll() + " | " + _iterName();
   box.appendChild(node);
-  current=current.next;
+
+  _iterAdvance();
  }
- const arrow=document.createElement("span");
- arrow.className="arrow";arrow.textContent=" → ";
+ const arrow = document.createElement("span");
+ arrow.className = "arrow";
+ arrow.textContent = " → ";
  box.appendChild(arrow);
  box.append("NULL");
 }
 
 function searchStudent(){
- const roll=Number(document.getElementById("searchRoll").value);
- const result=document.getElementById("searchResult");
- const node=findNode(roll);
- if(!roll){result.textContent="Enter a valid roll number.";return;}
- if(node){
-  result.innerHTML="";
-  const p=document.createElement("p");
-  p.textContent="Found: "+node.name+" | Roll: "+node.roll+" | Marks: "+node.marks;
+ const roll = Number(document.getElementById("searchRoll").value);
+ const result = document.getElementById("searchResult");
+ if (!roll) {
+  result.textContent = "Enter a valid roll number.";
+  return;
+ }
+ const found = _searchStudent(roll);
+ if (found) {
+  result.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = "Found: " + _getFoundName() + " | Roll: " + _getFoundRoll() + " | Marks: " + _getFoundMarks();
   result.appendChild(p);
- }else result.textContent="Student record not found.";
+ } else {
+  result.textContent = "Student record not found.";
+ }
 }
 
 function showAll(){
- document.getElementById("searchRoll").value="";
- document.getElementById("searchResult").textContent="Showing all student records.";
+ document.getElementById("searchRoll").value = "";
+ document.getElementById("searchResult").textContent = "Showing all student records.";
  render();
 }
 
 function editStudent(roll){
- const node=findNode(roll);
- if(!node)return;
- editingRoll=roll;
- document.getElementById("roll").value=node.roll;
- document.getElementById("name").value=node.name;
- document.getElementById("marks").value=node.marks;
- document.getElementById("formTitle").textContent="Edit Student";
- document.getElementById("message").textContent="Update the details and click Save Student.";
- window.scrollTo({top:0,behavior:"smooth"});
+ if (!_startEdit(roll)) return;
+ document.getElementById("roll").value = _getFoundRoll();
+ document.getElementById("name").value = _getFoundName();
+ document.getElementById("marks").value = _getFoundMarks();
+ document.getElementById("formTitle").textContent = "Edit Student";
+ document.getElementById("message").textContent = "Update the details and click Save Student.";
+ window.scrollTo({top: 0, behavior: "smooth"});
 }
 
 function deleteStudent(roll){
- if(!confirm("Are you sure you want to delete this student?"))return;
- if(head && head.roll===roll)head=head.next;
- else{
-  let current=head;
-  while(current && current.next){
-   if(current.next.roll===roll){
-    current.next=current.next.next;break;
-   }
-   current=current.next;
-  }
- }
- if(editingRoll===roll)resetForm();
+ if (!confirm("Are you sure you want to delete this student?")) return;
+ const wasEditing = (_getEditingRoll() === roll);
+ _deleteStudent(roll);
+ if (wasEditing) resetForm();
  render();
 }
 
 function clearAll(){
- if(!head)return;
- if(!confirm("Delete all student records?"))return;
- head=null;
+ if (_getCount() === 0) return;
+ if (!confirm("Delete all student records?")) return;
+ _clearAll();
  resetForm();
- document.getElementById("searchResult").textContent="";
+ document.getElementById("searchResult").textContent = "";
  render();
 }
-
-render();
 </script>
 </body>
 </html>

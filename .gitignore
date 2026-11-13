@@ -1,0 +1,19 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Editor & IDE Directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary Logs & Output
+*.log
+
+# C intermediate compile artifacts (if compiled natively)
+*.o
+*.obj

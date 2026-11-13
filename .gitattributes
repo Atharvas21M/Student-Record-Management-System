@@ -1,0 +1,14 @@
+# Auto-detect text files and normalize line endings
+* text=auto
+
+# Source files
+*.c text eol=lf
+*.h text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.sh text eol=lf
+
+# Binary files
+*.wasm binary
