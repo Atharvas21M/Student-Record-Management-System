@@ -4,7 +4,7 @@ A full-stack Data Structures mini project demonstrating a **Singly Linked List**
 
 ---
 
-## 🌟 Overview
+## Overview
 
 In this system, all data structures, memory management, and business logic reside inside **C**. WebAssembly runs the compiled C code in the browser at near-native speed. JavaScript acts strictly as a thin glue layer reading inputs from the DOM, passing data to the WebAssembly module, and rendering results back to the interface.
 
@@ -15,7 +15,7 @@ In this system, all data structures, memory management, and business logic resid
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
 - **Full CRUD Operations**:
   - **Add Student**: Insert new student records with validation (roll number, name, marks).
@@ -32,7 +32,7 @@ In this system, all data structures, memory management, and business logic resid
 
 ---
 
-## 📊 Operations & Time Complexity
+## Operations & Time Complexity
 
 | Operation | C Implementation | Time Complexity | Description |
 |---|---|:---:|---|
@@ -44,7 +44,7 @@ In this system, all data structures, memory management, and business logic resid
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 ├── index.html       # Web frontend (UI layout, CSS styling, and JS-WASM glue)
@@ -61,7 +61,7 @@ In this system, all data structures, memory management, and business logic resid
 
 ---
 
-## ⚡ Quick Start (Running Locally)
+## Quick Start (Running Locally)
 
 Because browsers restrict loading WebAssembly binaries (`.wasm`) over the `file://` protocol due to CORS/security policies, run a lightweight local HTTP server:
 
@@ -79,7 +79,7 @@ npx serve .
 
 ---
 
-## 🛠️ Building from Source
+## Building from Source
 
 To modify `student.c` and recompile to WebAssembly:
 
@@ -115,7 +115,7 @@ emcc student.c -O2 -o student.js \
 
 ---
 
-## 📄 License
+##  License
 
 This project is open source and available under the [MIT License](LICENSE).
 
