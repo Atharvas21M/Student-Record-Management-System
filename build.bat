@@ -18,3 +18,4 @@ if %ERRORLEVEL% equ 0 (
 ) else (
     echo Build failed.
 )
+

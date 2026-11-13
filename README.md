@@ -118,3 +118,4 @@ emcc student.c -O2 -o student.js \
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).
+

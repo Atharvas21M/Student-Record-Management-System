@@ -15,3 +15,4 @@ emcc student.c -O2 -o student.js \
   -s MODULARIZE=0
 
 echo "Build successful: student.js and student.wasm generated."
+
