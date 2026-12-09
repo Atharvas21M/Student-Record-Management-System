@@ -53,18 +53,18 @@ footer{text-align:center;padding:20px;color:#64748b}
 <section class="panel">
 <h2 id="formTitle">Add Student</h2>
 <label>Roll Number</label>
-<input id="roll" type="number" placeholder="Enter roll number">
+<input id="roll" type="number" min="1" max="2147483647" step="1" placeholder="Enter roll number">
 <label>Student Name</label>
 <input id="name" type="text" placeholder="Enter student name">
 <label>Marks (0–100)</label>
-<input id="marks" type="number" min="0" max="100" placeholder="Enter marks">
+<input id="marks" type="number" min="0" max="100" step="1" placeholder="Enter marks">
 
 <button class="primary" onclick="saveStudent()">Save Student</button>
 <button class="secondary" onclick="resetForm()">Reset</button>
 <div id="message"></div>
 <hr>
 <h2>Search Student</h2>
-<input id="searchRoll" type="number" placeholder="Enter roll number">
+<input id="searchRoll" type="number" min="1" max="2147483647" step="1" placeholder="Enter roll number">
 <button class="primary" onclick="searchStudent()">Search</button>
 <button class="secondary" onclick="showAll()">Show All</button>
 <div id="searchResult"></div>
@@ -137,6 +137,11 @@ if (typeof Module !== "undefined" && Module.calledRun) {
  };
 }
 
+// WebAssembly converts numbers to signed 32-bit integers before C can validate them.
+function isValidRoll(roll){
+ return Number.isInteger(roll) && roll >= 1 && roll <= 2147483647;
+}
+
 function saveStudent(){
  const rollVal = document.getElementById("roll").value;
  const roll = Number(rollVal);
@@ -146,20 +151,27 @@ function saveStudent(){
  const marksEmpty = (marksVal === "");
  const msg = document.getElementById("message");
 
+ msg.style.color = "#dc2626";
+ if (rollVal !== "" && !isValidRoll(roll)) {
+  msg.textContent = "Roll number must be a whole number from 1 to 2147483647.";
+  return;
+ }
+ if (!Number.isInteger(marks) || marks < 0 || marks > 100) {
+  msg.textContent = "Marks must be a whole number from 0 to 100.";
+  return;
+ }
+
  const res = _saveStudent(roll, name, marks, marksEmpty ? 1 : 0);
  if (res === -1) {
   msg.textContent = "Please fill in all fields.";
-  msg.style.color = "#dc2626";
   return;
  }
  if (res === -2) {
   msg.textContent = "Marks must be between 0 and 100.";
-  msg.style.color = "#dc2626";
   return;
  }
  if (res === -3) {
   msg.textContent = "This roll number already exists.";
-  msg.style.color = "#dc2626";
   return;
  }
 
@@ -264,7 +276,7 @@ function renderList(){
 function searchStudent(){
  const roll = Number(document.getElementById("searchRoll").value);
  const result = document.getElementById("searchResult");
- if (!roll) {
+ if (!isValidRoll(roll)) {
   result.textContent = "Enter a valid roll number.";
   return;
  }
